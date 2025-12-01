@@ -1,0 +1,462 @@
+[
+    {
+        "id": "ecbe6131896b9914",
+        "type": "tab",
+        "label": "ProJect",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ee858e7729c2cf8f",
+        "type": "group",
+        "z": "ecbe6131896b9914",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#a4a4a4"
+        },
+        "nodes": [
+            "2aaeb7fa3ce040cf",
+            "d3d99ac186b6e582",
+            "10f43ef98b1471af"
+        ],
+        "x": 134,
+        "y": 99,
+        "w": 632,
+        "h": 82
+    },
+    {
+        "id": "2aaeb7fa3ce040cf",
+        "type": "inject",
+        "z": "ecbe6131896b9914",
+        "g": "ee858e7729c2cf8f",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 240,
+        "y": 140,
+        "wires": [
+            [
+                "10f43ef98b1471af"
+            ]
+        ]
+    },
+    {
+        "id": "d3d99ac186b6e582",
+        "type": "debug",
+        "z": "ecbe6131896b9914",
+        "g": "ee858e7729c2cf8f",
+        "name": "InfluxDB",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 660,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "10f43ef98b1471af",
+        "type": "influxdb in",
+        "z": "ecbe6131896b9914",
+        "g": "ee858e7729c2cf8f",
+        "influxdb": "3a60fec84aa90bcc",
+        "name": "ดู measurements",
+        "query": "show measurements",
+        "rawOutput": false,
+        "precision": "",
+        "retentionPolicy": "",
+        "org": "organisation",
+        "x": 470,
+        "y": 140,
+        "wires": [
+            [
+                "d3d99ac186b6e582"
+            ]
+        ]
+    },
+    {
+        "id": "625be439d24adf82",
+        "type": "inject",
+        "z": "ecbe6131896b9914",
+        "name": "random",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 240,
+        "y": 220,
+        "wires": [
+            [
+                "794020a2a2d30488",
+                "59942f3e6f546297",
+                "3bf02215d3469c47",
+                "41eb52273c0943c8",
+                "24ddb460c1b64fb7"
+            ]
+        ]
+    },
+    {
+        "id": "794020a2a2d30488",
+        "type": "function",
+        "z": "ecbe6131896b9914",
+        "name": "sensors random",
+        "func": "let prevTemp = context.get('temp') || 26;\nlet prevPH = context.get('ph') || 6.5;\nlet prevHumidity = context.get('humidity') || 70;\nlet prevLight = context.get('light') || 800;\n\nfunction smoothValue(prev, min, max, maxChange) {\n    let change = (Math.random() - 0.5) * 2 * maxChange;\n    let newVal = prev + change;\n    return Math.max(min, Math.min(max, newVal));\n}\n\nlet temp = smoothValue(prevTemp, 22, 32, 0.3);\nlet ph = smoothValue(prevPH, 5.5, 7.5, 0.1);\nlet humidity = smoothValue(prevHumidity, 60, 85, 2);\nlet light = smoothValue(prevLight, 300, 1200, 30);\n\ncontext.set('temp', temp);\ncontext.set('ph', ph);\ncontext.set('humidity', humidity);\ncontext.set('light', light);\n\nmsg.payload = {\n    temperature: parseFloat(temp.toFixed(2)),\n    ph: parseFloat(ph.toFixed(2)),\n    humidity: parseFloat(humidity.toFixed(1)),\n    light: parseFloat(light.toFixed(0)),\n    timestamp: new Date().toISOString()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 240,
+        "wires": [
+            [
+                "64efaf4c1ffd4b83",
+                "29e50ae07d7e646b"
+            ]
+        ]
+    },
+    {
+        "id": "64efaf4c1ffd4b83",
+        "type": "influxdb out",
+        "z": "ecbe6131896b9914",
+        "influxdb": "3a60fec84aa90bcc",
+        "name": "sensors_data_farm1",
+        "measurement": "sensors_data_farm1",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "",
+        "retentionPolicyV18Flux": "",
+        "org": "",
+        "bucket": "",
+        "x": 700,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "59942f3e6f546297",
+        "type": "function",
+        "z": "ecbe6131896b9914",
+        "name": "sensors random",
+        "func": "let prevTemp = context.get('temp') || 26;\nlet prevPH = context.get('ph') || 6.5;\nlet prevHumidity = context.get('humidity') || 70;\nlet prevLight = context.get('light') || 800;\n\nfunction smoothValue(prev, min, max, maxChange) {\n    let change = (Math.random() - 0.5) * 2 * maxChange;\n    let newVal = prev + change;\n    return Math.max(min, Math.min(max, newVal));\n}\n\nlet temp = smoothValue(prevTemp, 22, 32, 0.3);\nlet ph = smoothValue(prevPH, 5.5, 7.5, 0.1);\nlet humidity = smoothValue(prevHumidity, 60, 85, 2);\nlet light = smoothValue(prevLight, 300, 1200, 30);\n\ncontext.set('temp', temp);\ncontext.set('ph', ph);\ncontext.set('humidity', humidity);\ncontext.set('light', light);\n\nmsg.payload = {\n    temperature: parseFloat(temp.toFixed(2)),\n    ph: parseFloat(ph.toFixed(2)),\n    humidity: parseFloat(humidity.toFixed(1)),\n    light: parseFloat(light.toFixed(0)),\n    timestamp: new Date().toISOString()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 340,
+        "wires": [
+            [
+                "fbcd84565c4c138f",
+                "cbbaad8245563dd2"
+            ]
+        ]
+    },
+    {
+        "id": "fbcd84565c4c138f",
+        "type": "influxdb out",
+        "z": "ecbe6131896b9914",
+        "influxdb": "3a60fec84aa90bcc",
+        "name": "sensors_data_farm2",
+        "measurement": "sensors_data_farm2",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "",
+        "retentionPolicyV18Flux": "",
+        "org": "",
+        "bucket": "",
+        "x": 700,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "3bf02215d3469c47",
+        "type": "function",
+        "z": "ecbe6131896b9914",
+        "name": "sensors random",
+        "func": "let prevTemp = context.get('temp') || 26;\nlet prevPH = context.get('ph') || 6.5;\nlet prevHumidity = context.get('humidity') || 70;\nlet prevLight = context.get('light') || 800;\n\nfunction smoothValue(prev, min, max, maxChange) {\n    let change = (Math.random() - 0.5) * 2 * maxChange;\n    let newVal = prev + change;\n    return Math.max(min, Math.min(max, newVal));\n}\n\nlet temp = smoothValue(prevTemp, 22, 32, 0.3);\nlet ph = smoothValue(prevPH, 5.5, 7.5, 0.1);\nlet humidity = smoothValue(prevHumidity, 60, 85, 2);\nlet light = smoothValue(prevLight, 300, 1200, 30);\n\ncontext.set('temp', temp);\ncontext.set('ph', ph);\ncontext.set('humidity', humidity);\ncontext.set('light', light);\n\nmsg.payload = {\n    temperature: parseFloat(temp.toFixed(2)),\n    ph: parseFloat(ph.toFixed(2)),\n    humidity: parseFloat(humidity.toFixed(1)),\n    light: parseFloat(light.toFixed(0)),\n    timestamp: new Date().toISOString()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 440,
+        "wires": [
+            [
+                "234c1b7a9734f3e3",
+                "95e7a981280d395e"
+            ]
+        ]
+    },
+    {
+        "id": "234c1b7a9734f3e3",
+        "type": "influxdb out",
+        "z": "ecbe6131896b9914",
+        "influxdb": "3a60fec84aa90bcc",
+        "name": "sensors_data_farm3",
+        "measurement": "sensors_data_farm3",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "",
+        "retentionPolicyV18Flux": "",
+        "org": "",
+        "bucket": "",
+        "x": 700,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "41eb52273c0943c8",
+        "type": "function",
+        "z": "ecbe6131896b9914",
+        "name": "sensors random",
+        "func": "let prevTemp = context.get('temp') || 26;\nlet prevPH = context.get('ph') || 6.5;\nlet prevHumidity = context.get('humidity') || 70;\nlet prevLight = context.get('light') || 800;\n\nfunction smoothValue(prev, min, max, maxChange) {\n    let change = (Math.random() - 0.5) * 2 * maxChange;\n    let newVal = prev + change;\n    return Math.max(min, Math.min(max, newVal));\n}\n\nlet temp = smoothValue(prevTemp, 22, 32, 0.3);\nlet ph = smoothValue(prevPH, 5.5, 7.5, 0.1);\nlet humidity = smoothValue(prevHumidity, 60, 85, 2);\nlet light = smoothValue(prevLight, 300, 1200, 30);\n\ncontext.set('temp', temp);\ncontext.set('ph', ph);\ncontext.set('humidity', humidity);\ncontext.set('light', light);\n\nmsg.payload = {\n    temperature: parseFloat(temp.toFixed(2)),\n    ph: parseFloat(ph.toFixed(2)),\n    humidity: parseFloat(humidity.toFixed(1)),\n    light: parseFloat(light.toFixed(0)),\n    timestamp: new Date().toISOString()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 540,
+        "wires": [
+            [
+                "e5e240a940fc77eb",
+                "3e71be919b2417b2"
+            ]
+        ]
+    },
+    {
+        "id": "e5e240a940fc77eb",
+        "type": "influxdb out",
+        "z": "ecbe6131896b9914",
+        "influxdb": "3a60fec84aa90bcc",
+        "name": "sensors_data_farm4",
+        "measurement": "sensors_data_farm4",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "",
+        "retentionPolicyV18Flux": "",
+        "org": "",
+        "bucket": "",
+        "x": 700,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "24ddb460c1b64fb7",
+        "type": "function",
+        "z": "ecbe6131896b9914",
+        "name": "sensors random",
+        "func": "// เก็บค่าเซนเซอร์ก่อนหน้าใน context\nlet prevTemp = context.get('temp') || 26;\nlet prevPH = context.get('ph') || 6.5;\nlet prevHumidity = context.get('humidity') || 70;\nlet prevLight = context.get('light') || 800;\n\n// ฟังก์ชันสร้างค่าที่ smooth ไม่โดดสวิง\nfunction smoothValue(prev, min, max, maxChange) {\n    let change = (Math.random() - 0.5) * 2 * maxChange;\n    let newVal = prev + change;\n    // จำกัดค่าให้อยู่ในช่วง\n    return Math.max(min, Math.min(max, newVal));\n}\n\n// สร้างค่าเซนเซอร์แบบ smooth\nlet temp = smoothValue(prevTemp, 22, 32, 0.3);\nlet ph = smoothValue(prevPH, 5.5, 7.5, 0.1);\nlet humidity = smoothValue(prevHumidity, 60, 85, 2);\nlet light = smoothValue(prevLight, 300, 1200, 30);\n\n// เก็บค่าใหม่\ncontext.set('temp', temp);\ncontext.set('ph', ph);\ncontext.set('humidity', humidity);\ncontext.set('light', light);\n\n// สร้าง payload\nmsg.payload = {\n    temperature: parseFloat(temp.toFixed(2)),\n    ph: parseFloat(ph.toFixed(2)),\n    humidity: parseFloat(humidity.toFixed(1)),\n    light: parseFloat(light.toFixed(0)),\n    timestamp: new Date().toISOString()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 640,
+        "wires": [
+            [
+                "80d03e512b2fd303",
+                "1af1588d83683f65"
+            ]
+        ]
+    },
+    {
+        "id": "80d03e512b2fd303",
+        "type": "influxdb out",
+        "z": "ecbe6131896b9914",
+        "influxdb": "3a60fec84aa90bcc",
+        "name": "sensors_data_farm5",
+        "measurement": "sensors_data_farm5",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "",
+        "retentionPolicyV18Flux": "",
+        "org": "",
+        "bucket": "",
+        "x": 700,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "29e50ae07d7e646b",
+        "type": "debug",
+        "z": "ecbe6131896b9914",
+        "name": "Temp",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 650,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "cbbaad8245563dd2",
+        "type": "debug",
+        "z": "ecbe6131896b9914",
+        "name": "Temp",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 650,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "3e71be919b2417b2",
+        "type": "debug",
+        "z": "ecbe6131896b9914",
+        "name": "Temp",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 650,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "95e7a981280d395e",
+        "type": "debug",
+        "z": "ecbe6131896b9914",
+        "name": "Temp",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 650,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "1af1588d83683f65",
+        "type": "debug",
+        "z": "ecbe6131896b9914",
+        "name": "Temp",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 650,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "848f65613605a3a5",
+        "type": "ui_spacer",
+        "z": "ecbe6131896b9914",
+        "name": "spacer",
+        "group": "0d71b0ce40f653ec",
+        "order": 5,
+        "width": "10",
+        "height": "3"
+    },
+    {
+        "id": "3a60fec84aa90bcc",
+        "type": "influxdb",
+        "hostname": "cpe406-influxdb_v1",
+        "port": 8086,
+        "protocol": "http",
+        "database": "my_database",
+        "name": "my_database",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "1.x",
+        "url": "http://localhost:8086",
+        "timeout": 10,
+        "rejectUnauthorized": true
+    },
+    {
+        "id": "0d71b0ce40f653ec",
+        "type": "ui_group",
+        "name": "Data Sensor",
+        "tab": "1c368ac6bfdd4d85",
+        "order": 1,
+        "disp": true,
+        "width": "10",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "1c368ac6bfdd4d85",
+        "type": "ui_tab",
+        "name": "Dashboard",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "d097af81b5ed1037",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-influxdb": "0.7.0",
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
