@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 Smart Farm Dashboard - Real-time IoT</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <style>
+        /* CSS เดิม */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 40px;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .time-display {
+            font-size: 1.2em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 25px;
+            font-weight: 500;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+        }
+
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .sensor-card {
+            position: relative;
+            padding: 35px;
+            border-radius: 25px;
+            color: white;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: slideUp 0.8s ease-out;
+            animation-fill-mode: both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sensor-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .sensor-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .sensor-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .sensor-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .sensor-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .sensor-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            }
+
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+            }
+        }
+
+        .temp-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .ph-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .humidity-card {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .light-card {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .sensor-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .sensor-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .sensor-value {
+            font-size: 3em;
+            font-weight: 700;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            margin: 15px 0;
+        }
+
+        .sensor-unit {
+            font-size: 0.4em;
+            opacity: 0.8;
+        }
+
+        .sensor-status {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.9em;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            animation: slideUp 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1em;
+            margin-top: 10px;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 1s ease-out;
+        }
+
+        .chart-container h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .chart-container h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .action-card {
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: slideUp 0.8s ease-out;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .action-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .action-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .action-card h3 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .action-card p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-top: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .control-btn.on {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .control-btn.off {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .control-btn.on:hover {
+            background-color: #059669;
+        }
+
+        .control-btn.off:hover {
+            background-color: #dc2626;
+        }
+
+        .control-status {
+            font-size: 1em;
+            margin-top: 10px;
+            color: #fff;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .sensor-value {
+                font-size: 2.5em;
+            }
+
+            .chart-container {
+                padding: 20px;
+            }
+
+            .header-content {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .logo-section {
+                flex-direction: column;
+            }
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        /* Notification Styling */
+        #notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fff;
+            color: #333;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s, visibility 0.5s, transform 0.5s;
+            transform: translateY(-50px);
+        }
+
+        #notification.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .notification-status {
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .notification-status.success {
+            color: #10b981;
+        }
+
+        .notification-status.error {
+            color: #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="particles-js"></div>
+
+    <div id="notification"></div>
+
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">🌱</div>
+                    <div>
+                        <h1>Smart Farm Dashboard</h1>
+                        <div class="time-display" id="currentTime"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-bar">
+                <div class="status-pill">
+                    <div class="status-dot"></div>
+                    <span>System Online</span>
+                </div>
+                <div class="status-pill">
+                    <div class="status-dot"></div>
+                    <span>Real-time Updates</span>
+                </div>
+                <div class="status-pill">
+                    <div class="status-dot"></div>
+                    <span id="allSensorsStatus">All Sensors Active</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="sensor-grid">
+            <div class="sensor-card temp-card">
+                <div class="sensor-icon">🌡️</div>
+                <div class="sensor-label">อุณหภูมิ</div>
+                <div class="sensor-value">
+                    <span id="temperature">26.5</span>
+                    <span class="sensor-unit">°C</span>
+                </div>
+                <div class="sensor-status" id="temp-status">✅ สถานะปกติ</div>
+            </div>
+
+            <div class="sensor-card ph-card">
+                <div class="sensor-icon">💧</div>
+                <div class="sensor-label">ค่า pH</div>
+                <div class="sensor-value">
+                    <span id="ph">6.20</span>
+                    <span class="sensor-unit">pH</span>
+                </div>
+                <div class="sensor-status" id="ph-status">✅ สถานะปกติ</div>
+            </div>
+
+            <div class="sensor-card humidity-card">
+                <div class="sensor-icon">💨</div>
+                <div class="sensor-label">ความชื้น</div>
+                <div class="sensor-value">
+                    <span id="humidity">70.0</span>
+                    <span class="sensor-unit">%</span>
+                </div>
+                <div class="sensor-status" id="humidity-status">✅ สถานะปกติ</div>
+            </div>
+
+            <div class="sensor-card light-card">
+                <div class="sensor-icon">💡</div>
+                <div class="sensor-label">ความเข้มแสง</div>
+                <div class="sensor-value">
+                    <span id="light">800</span>
+                    <span class="sensor-unit">lux</span>
+                </div>
+                <div class="sensor-status" id="light-status">✅ สถานะปกติ</div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <div class="action-card">
+                <div class="action-icon">💦</div>
+                <h3>ปั๊มน้ำ (Pump)</h3>
+                <p>ควบคุมการทำงานของระบบน้ำ</p>
+                <div style="margin-top: 15px;">
+                    <button class="control-btn on" onclick="controlDevice('pump', 'on')">เปิด</button>
+                    <button class="control-btn off" onclick="controlDevice('pump', 'off')">ปิด</button>
+                </div>
+                <div class="control-status" id="pump-status">สถานะ: Manual</div>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">🌬️</div>
+                <h3>พัดลม (Fan)</h3>
+                <p>ควบคุมการระบายอากาศ</p>
+                <div style="margin-top: 15px;">
+                    <button class="control-btn on" onclick="controlDevice('fan', 'on')">เปิด</button>
+                    <button class="control-btn off" onclick="controlDevice('fan', 'off')">ปิด</button>
+                </div>
+                <div class="control-status" id="fan-status">สถานะ: Auto</div>
+            </div>
+
+            <div class="stat-card"
+                style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.6), rgba(220, 38, 38, 0.6));">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value" id="total-records">1,234</div>
+                <div class="stat-label">Total Records</div>
+            </div>
+
+            <div class="stat-card"
+                style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.6), rgba(5, 150, 105, 0.6));">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value" id="health">98%</div>
+                <div class="stat-label">System Health</div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <div class="action-card">
+                <div class="action-icon">🔴</div>
+                <h3>Node-RED</h3>
+                <p>ระบบควบคุมและจัดการ IoT</p>
+                <a href="http://localhost:1880" target="_blank" class="btn">เปิดใช้งาน</a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">📊</div>
+                <h3>Grafana</h3>
+                <p>Dashboard & Visualization</p>
+                <a href="http://localhost:3000" target="_blank" class="btn">เปิดใช้งาน</a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">💾</div>
+                <h3>Export Data</h3>
+                <p>ส่งออกข้อมูลเซนเซอร์</p>
+                <a href="api/export.php" class="btn">ดาวน์โหลด CSV</a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">📈</div>
+                <h3>Chronograf/DB</h3>
+                <p>ฐานข้อมูล (8888/8086)</p>
+                <a href="http://localhost:8888" target="_blank" class="btn">เปิดใช้งาน</a>
+            </div>
+        </div>
+
+
+        <div class="chart-container">
+            <h2>📈 Real-time Sensor Data</h2>
+            <canvas id="sensorChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // --- API Configuration ---
+        // **ปรับเปลี่ยน URL เหล่านี้ให้เป็น IP Address และ Port ที่ถูกต้องของเซิร์ฟเวอร์ PHP และ Node-RED ของคุณ**
+        const API_DATA_URL = 'api/data.php';     // สำหรับดึงข้อมูลเซนเซอร์ (จะไปคุยกับ InfluxDB)
+        const API_CONTROL_URL = 'api/control.php'; // สำหรับส่งคำสั่งควบคุม (จะไปคุยกับ Node-RED)
+        const UPDATE_INTERVAL = 5000; // 5 วินาที
+
+        // --- Utility Functions ---
+
+        // แสดง Notification
+        function showNotification(message, type) {
+            const notifEl = document.getElementById('notification');
+            notifEl.innerHTML = `<span class="notification-status ${type}">●</span>${message}`;
+            notifEl.className = 'show'; // เพิ่มคลาส show
+
+            // กำหนดสีตามประเภท
+            notifEl.style.backgroundColor = type === 'success' ? '#d1e7dd' : '#f8d7da';
+            notifEl.style.color = type === 'success' ? '#0f5132' : '#842029';
+
+            setTimeout(() => {
+                notifEl.className = ''; // ลบคลาส show
+            }, 3000);
+        }
+
+        // Animate sensor values
+        function animateValue(elementId, newValue, decimals) {
+            const element = document.getElementById(elementId);
+            const currentValue = parseFloat(element.textContent) || 0;
+            const difference = newValue - currentValue;
+            const steps = 20;
+            const stepValue = difference / steps;
+            let currentStep = 0;
+
+            const interval = setInterval(() => {
+                currentStep++;
+                const value = currentValue + (stepValue * currentStep);
+                element.textContent = value.toFixed(decimals);
+
+                if (currentStep >= steps) {
+                    clearInterval(interval);
+                    element.textContent = newValue.toFixed(decimals);
+                }
+            }, 50);
+        }
+
+        // Update sensor status
+        function updateStatus(sensor, value) {
+            const ranges = {
+                temperature: { min: 24, max: 28 },
+                ph: { min: 5.8, max: 6.5 },
+                humidity: { min: 65, max: 75 },
+                light: { min: 600, max: 1200 }
+            };
+
+            const statusEl = document.getElementById(sensor + '-status');
+            const range = ranges[sensor];
+
+            if (!statusEl) return;
+
+            if (value >= range.min && value <= range.max) {
+                statusEl.textContent = '✅ สถานะปกติ';
+                statusEl.style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
+            } else {
+                statusEl.textContent = '⚠️ ต้องตรวจสอบ';
+                statusEl.style.backgroundColor = 'rgba(255, 220, 0, 0.5)';
+            }
+        }
+
+        // --- Main Functions ---
+
+        // 1. ดึงข้อมูลเซนเซอร์จาก PHP API (api/data.php)
+        async function fetchSensorData() {
+            try {
+                const response = await fetch(API_DATA_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                // อัปเดต UI ด้วยข้อมูลจริง/จำลองจาก PHP
+                animateValue('temperature', parseFloat(data.temperature), 1);
+                animateValue('ph', parseFloat(data.ph), 2);
+                animateValue('humidity', parseFloat(data.humidity), 1);
+                animateValue('light', parseFloat(data.light), 0);
+
+                updateStatus('temperature', parseFloat(data.temperature));
+                updateStatus('ph', parseFloat(data.ph));
+                updateStatus('humidity', parseFloat(data.humidity));
+                updateStatus('light', parseFloat(data.light));
+
+                // อัปเดต Stat Cards
+                document.getElementById('total-records').textContent = data.total_records || 'N/A';
+                document.getElementById('health').textContent = data.system_health || 'N/A';
+                document.getElementById('allSensorsStatus').textContent = data.system_status === '❌ DB Error' ? 'Sensor DB Offline' : 'All Sensors Active';
+
+                // อัปเดต Chart
+                const now = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                if (chart.data.labels.length > 20) {
+                    chart.data.labels.shift();
+                    chart.data.datasets.forEach(dataset => dataset.data.shift());
+                }
+
+                chart.data.labels.push(now);
+                chart.data.datasets[0].data.push(data.temperature);
+                chart.data.datasets[1].data.push(data.ph);
+                chart.data.datasets[2].data.push(data.humidity);
+                chart.update('none'); // 'none' for instant update
+
+
+            }
+        }
+
+        // 2. ส่งคำสั่งควบคุมไปยัง PHP API (api/control.php) -> Node-RED
+        async function controlDevice(device, command) {
+            showNotification(`กำลังส่งคำสั่ง ${device.toUpperCase()}: ${command.toUpperCase()}...`, 'success');
+
+            try {
+                const response = await fetch(`${API_CONTROL_URL}?action=${device}_${command}&value=${command}`);
+                const data = await response.json();
+
+                if (!response.ok || data.status === 'error') {
+                    throw new Error(data.message || `Failed with HTTP status ${response.status}`);
+                }
+
+                // อัปเดตสถานะควบคุมบน UI และแสดง Notification
+                const statusEl = document.getElementById(`${device}-status`);
+                if (statusEl) {
+                    statusEl.textContent = `สถานะ: ${command.toUpperCase()} (Manual)`;
+                }
+                showNotification(`✅ สำเร็จ: ${data.message}`, 'success');
+
+            } catch (error) {
+                console.error("Error sending control command:", error);
+                showNotification(`❌ ผิดพลาด: ไม่สามารถส่งคำสั่งไปยัง Node-RED ได้ (${error.message})`, 'error');
+            }
+        }
+
+        // --- Initialization ---
+
+        // Particles.js Configuration (เดิม)
+        particlesJS('particles-js', {
+            particles: { number: { value: 80, density: { enable: true, value_area: 800 } }, color: { value: '#ffffff' }, shape: { type: 'circle' }, opacity: { value: 0.5, random: false }, size: { value: 3, random: true }, line_linked: { enable: true, distance: 150, color: '#ffffff', opacity: 0.4, width: 1 }, move: { enable: true, speed: 2, direction: 'none', random: false, straight: false, out_mode: 'out', bounce: false } }, interactivity: { detect_on: 'canvas', events: { onhover: { enable: true, mode: 'repulse' }, onclick: { enable: true, mode: 'push' }, resize: true } }, retina_detect: true
+        });
+
+        // Update Time (เดิม)
+        function updateTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric', month: 'long', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                timeZone: 'Asia/Bangkok'
+            };
+            document.getElementById('currentTime').textContent =
+                now.toLocaleDateString('th-TH', options);
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Chart Configuration (เดิม)
+        const ctx = document.getElementById('sensorChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Temperature (°C)', data: [], borderColor: '#f5576c', backgroundColor: 'rgba(245, 87, 108, 0.1)', borderWidth: 3, tension: 0.4, fill: true },
+                    { label: 'pH', data: [], borderColor: '#00f2fe', backgroundColor: 'rgba(0, 242, 254, 0.1)', borderWidth: 3, tension: 0.4, fill: true, yAxisID: 'y1' },
+                    { label: 'Humidity (%)', data: [], borderColor: '#38f9d7', backgroundColor: 'rgba(56, 249, 215, 0.1)', borderWidth: 3, tension: 0.4, fill: true }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: true, position: 'top', labels: { font: { size: 14, family: 'Poppins' } } } },
+                scales: {
+                    y: { type: 'linear', display: true, position: 'left', grid: { color: 'rgba(0, 0, 0, 0.05)' } },
+                    y1: { type: 'linear', display: true, position: 'right', min: 5, max: 8, grid: { drawOnChartArea: false } },
+                    x: { grid: { color: 'rgba(0, 0, 0, 0.05)' } }
+                }, animation: { duration: 750, easing: 'easeInOutQuart' }
+            }
+        });
+
+        // Auto update data
+        setInterval(fetchSensorData, UPDATE_INTERVAL);
+
+        // Initial data fetch
+        setTimeout(fetchSensorData, 1000);
+    </script>
+</body>
+
+</html>
